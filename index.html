@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Propriétés — Property Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', 'Helvetica Neue', sans-serif; background: #f5f3ef; color: #1a1a1a; min-height: 100vh; }
+  a { color: inherit; }
+
+  /* Header */
+  #header { background: #1a1a1a; color: #f5f3ef; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  #header-title { font-family: 'DM Serif Display', serif; font-size: 22px; }
+  #header-count { font-size: 12px; color: #666; font-weight: 300; margin-left: 10px; }
+
+  /* Buttons */
+  .btn { border: none; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-dark { background: #1a1a1a; color: #f5f3ef; }
+  .btn-gold { background: #e8c96e; color: #1a1a1a; }
+  .btn-light { background: #f5f3ef; color: #1a1a1a; border: 1px solid #d8d4ce; }
+  .btn-danger { background: #fce8e3; color: #8a3a2b; }
+  .btn-full { width: 100%; padding: 14px; font-size: 15px; }
+  .btn-icon { background: transparent; border: none; cursor: pointer; font-size: 15px; padding: 4px 8px; border-radius: 6px; }
+
+  /* Inputs */
+  input, select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid #d8d4ce; border-radius: 8px;
+    font-size: 14px; background: #fff; color: #1a1a1a; font-family: inherit;
+    outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #1a1a1a; }
+  textarea { resize: vertical; }
+
+  /* Layout */
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+  .container-md { max-width: 740px; margin: 0 auto; padding: 24px 16px; }
+  .container-lg { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+  /* Section label */
+  .sec-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .sec { margin-bottom: 20px; }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .col-span-2 { grid-column: 1 / -1; }
+
+  /* Cards */
+  .card { background: #fff; border-radius: 14px; border: 1px solid #e8e4de; overflow: hidden; }
+  .prop-card { display: flex; cursor: pointer; transition: box-shadow 0.15s; }
+  .prop-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+
+  /* Notification */
+  #notification {
+    position: fixed; top: 16px; right: 16px; z-index: 9999;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1); max-width: 320px;
+    transition: opacity 0.3s; pointer-events: none;
+  }
+
+  /* Capture tabs */
+  .capture-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 24px; }
+  .capture-tab {
+    background: #fff; border: 1px solid #d8d4ce; border-radius: 10px;
+    padding: 10px 8px; cursor: pointer; text-align: center; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .capture-tab.active { background: #1a1a1a; color: #f5f3ef; border-color: #1a1a1a; }
+  .capture-tab-icon { font-size: 18px; margin-bottom: 3px; }
+  .capture-tab-label { font-size: 12px; font-weight: 600; }
+  .capture-tab-desc { font-size: 11px; color: #888; margin-top: 1px; }
+  .capture-tab.active .capture-tab-desc { color: #aaa; }
+
+  /* Paste zone */
+  .paste-zone {
+    background: #fff; border: 2px dashed #d8d4ce; border-radius: 12px;
+    padding: 32px 20px; text-align: center; cursor: pointer; transition: border-color 0.15s;
+    margin-bottom: 12px;
+  }
+  .paste-zone:hover, .paste-zone.dragover { border-color: #1a1a1a; }
+
+  /* Status badges */
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+
+  /* Status buttons */
+  .status-btn { border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 600; cursor: pointer; border-style: solid; border-width: 1px; font-family: inherit; }
+
+  /* Info box */
+  .info-box { background: #f5f3ef; border-radius: 10px; padding: 10px 14px; }
+  .info-box-label { font-size: 11px; font-weight: 600; color: #888; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .info-box-value { font-size: 14px; }
+
+  /* Photo thumb */
+  .photo-thumb { position: relative; display: inline-block; }
+  .photo-thumb img { width: 80px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid #e8e4de; display: block; }
+  .photo-thumb-remove {
+    position: absolute; top: -6px; right: -6px; background: #1a1a1a; color: #fff;
+    border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px;
+    cursor: pointer; line-height: 18px; text-align: center; padding: 0;
+  }
+
+  /* Bookmarklet button */
+  .bookmarklet-btn {
+    background: #e8c96e; color: #5a4a00; padding: 8px 18px; border-radius: 8px;
+    font-weight: 700; font-size: 14px; text-decoration: none;
+    border: 2px dashed #b8a030; cursor: grab; display: inline-block; user-select: none;
+  }
+
+  /* Compare panels */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .compare-panel { background: #fff; border-radius: 14px; overflow: hidden; }
+  .compare-panel-header { color: #fff; padding: 10px 16px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .compare-panel-photos { display: flex; gap: 4px; padding: 10px 10px 4px; overflow-x: auto; }
+  .compare-panel-body { padding: 10px 16px 16px; }
+  .compare-row { display: flex; justify-content: space-between; border-bottom: 1px solid #f0ede8; padding: 5px 0; font-size: 13px; }
+  .compare-row span:first-child { color: #888; }
+  .compare-row span:last-child { font-weight: 500; }
+
+  .snap-badge   { background: #e6f7ef; color: #1a7a4a; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .snap-missing { background: #f5f3ef; color: #aaa; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; white-space: nowrap; border: 1px dashed #ccc; }
+  #snap-viewer-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 600; flex-direction: column; }
+  #snap-viewer-overlay.open { display: flex; }
+  #snap-viewer-bar { background: #1a1a1a; color: #f5f3ef; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .btn-green { background: #e6f7ef; color: #1a7a4a; border: 1px solid #a8d8be; }
+  #storage-bar-wrap { height: 3px; background: #e8e4de; border-radius: 2px; margin-top: 4px; width: 120px; }
+  #storage-bar { height: 3px; border-radius: 2px; background: #1a7a4a; transition: width 0.3s; }
+  input.req-err { border-color: #c0604a !important; background: #fff8f7; }
+
+  /* Warning banner */
+  .warning-banner { background: #fce8e3; border: 1px solid rgba(192,96,74,0.3); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; }
+
+  /* Duplicate modal overlay */
+  #dup-modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 500; align-items: center; justify-content: center; padding: 20px;
+  }
+  #dup-modal-overlay.open { display: flex; }
+  #dup-modal {
+    background: #fff; border-radius: 18px; max-width: 680px; width: 100%;
+    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  #dup-modal-header { background: #1a1a1a; color: #f5f3ef; padding: 18px 22px; }
+  #dup-modal-body { padding: 20px 22px; max-height: 68vh; overflow-y: auto; }
+  #dup-modal-footer { padding: 16px 22px; border-top: 1px solid #e8e4de; display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* Agency sightings log */
+  .sighting { background: #f5f3ef; border-radius: 8px; padding: 8px 12px; margin-top: 6px; font-size: 13px; display: flex; justify-content: space-between; gap: 12px; }
+  .sighting-agency { font-weight: 600; }
+  .sighting-meta { color: #888; white-space: nowrap; }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 60px 0; color: #888; }
+  .empty-state-title { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 8px; color: #888; }
+
+  /* Page title */
+  .page-title { font-family: 'DM Serif Display', serif; font-size: 24px; margin-bottom: 20px; }
+
+  /* Row data */
+  .row { display: flex; gap: 14px; font-size: 13px; color: #555; flex-wrap: wrap; }
+
+  /* Hidden */
+  .hidden { display: none !important; }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .capture-tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div style="display:flex;align-items:baseline;gap:8px">
+    <span id="header-title">Propriétés</span>
+    <span id="header-count">0 tracked</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-light hidden" id="btn-back" onclick="showList()">← List</button>
+    <button class="btn btn-light" id="btn-export" onclick="exportData()" title="Export all data">⬇ Export</button>
+    <button class="btn btn-light" id="btn-import-trigger" onclick="document.getElementById('import-file').click()" title="Restore from backup">⬆ Import</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn btn-gold" id="btn-add" onclick="showForm()">+ Add property</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notification" style="display:none"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW: LIST
+════════════════════════════════════════════════════════ -->
+<div id="view-list" class="view active">
+  <div class="container">
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <input type="text" id="search-input" placeholder="Search address, agency, notes…" style="flex:1;min-width:180px" oninput="renderList()">
+      <select id="filter-status" style="width:170px" onchange="renderList()">
+        <option value="all">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="interested">Interested</option>
+        <option value="visit">Visit planned</option>
+        <option value="visited">Visited</option>
+        <option value="pass">Not interested</option>
+      </select>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div id="storage-info" style="font-size:11px;color:#aaa"></div>
+      <div id="storage-bar-wrap"><div id="storage-bar"></div></div>
+    </div>
+    <div id="prop-list"></div>
+  </div>
+</div>
+
+<!-- SNAPSHOT VIEWER -->
+<div id="snap-viewer-overlay">
+  <div id="snap-viewer-bar">
+    <span style="font-size:14px;font-weight:600">📄 Saved ad page</span>
+    <button class="btn btn-light" onclick="closeSnapViewer()" style="font-size:12px">✕ Close</button>
+  </div>
+  <iframe id="snap-viewer-frame" sandbox="allow-same-origin" style="flex:1;border:none;background:#fff"></iframe>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW: FORM
+════════════════════════════════════════════════════════ -->
+<div id="view-form" class="view">
+  <div class="container-md">
+    <div class="page-title" id="form-title">Add property</div>
+
+    <!-- Capture tabs (hidden in edit mode) -->
+    <div id="capture-tabs-container">
+      <div class="sec-label">How to capture this ad</div>
+      <div class="capture-tabs" style="margin-top:8px">
+        <button class="capture-tab active" onclick="setTab('url')">
+          <div class="capture-tab-icon">🔗</div>
+          <div class="capture-tab-label">Paste URL</div>
+          <div class="capture-tab-desc">Try auto-fetch</div>
+        </button>
+        <button class="capture-tab" onclick="setTab('bookmarklet')">
+          <div class="capture-tab-icon">🔖</div>
+          <div class="capture-tab-label">Bookmarklet</div>
+          <div class="capture-tab-desc">While on the page</div>
+        </button>
+        <button class="capture-tab" onclick="setTab('screenshot')">
+          <div class="capture-tab-icon">📸</div>
+          <div class="capture-tab-label">Screenshot</div>
+          <div class="capture-tab-desc">Paste or upload</div>
+        </button>
+        <button class="capture-tab" onclick="setTab('manual')">
+          <div class="capture-tab-icon">✏️</div>
+          <div class="capture-tab-label">Manual</div>
+          <div class="capture-tab-desc">Type it in</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB: URL -->
+    <div id="tab-url" class="sec">
+      <div class="sec-label">Ad URL</div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="f-url" placeholder="https://www.seloger.com/…">
+        <button class="btn btn-dark" onclick="fetchUrl()">Fetch →</button>
+      </div>
+      <div id="fetch-status" style="font-size:12px;margin-top:6px;display:none"></div>
+      <div style="font-size:12px;color:#888;margin-top:6px">Works for many sites. If blocked, use Bookmarklet or Screenshot instead.</div>
+    </div>
+
+    <!-- TAB: BOOKMARKLET -->
+    <div id="tab-bookmarklet" class="sec hidden">
+      <div class="sec-label">Bookmarklet — full page capture</div>
+      <div class="card" style="padding:18px;margin-bottom:12px">
+        <div style="font-size:13px;margin-bottom:14px;line-height:1.7">
+          <strong>Step 1.</strong> Drag to your bookmarks bar (or right-click → Bookmark this link):
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+          <a id="bookmarklet-link" href="#" class="bookmarklet-btn">🏠 Save to Propriétés</a>
+          <button class="btn btn-light" onclick="copyBookmarklet()">Copy code</button>
+          <span id="copy-confirm" style="font-size:12px;color:#1a7a4a;display:none">✓ Copied!</span>
+        </div>
+        <div style="font-size:13px;line-height:1.8;color:#444">
+          <strong>Step 2.</strong> Go to any ad page (SeLoger, BellesDemeures, Résidences, PAP, LeBonCoin…)<br>
+          <strong>Step 3.</strong> Click the bookmark — it captures everything and copies it to your clipboard.<br>
+          <strong>Step 4.</strong> Switch back to this tab and click the button below.
+        </div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="pasteFromBookmarklet()" style="margin-bottom:8px">📋 Paste captured data</button>
+      <div id="paste-status" style="font-size:12px;text-align:center;padding:6px;display:none"></div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Captures: full page snapshot, price, surface, rooms, agency, phone, photos.</div>
+    </div>
+
+    <!-- TAB: SCREENSHOT -->
+    <div id="tab-screenshot" class="sec hidden">
+      <div class="sec-label">Screenshot — paste or upload</div>
+      <div class="paste-zone" id="paste-zone" onclick="document.getElementById('screenshot-file').click()"
+        ondragover="event.preventDefault();this.classList.add('dragover')"
+        ondragleave="this.classList.remove('dragover')"
+        ondrop="handleScreenshotDrop(event)">
+        <div style="font-size:32px;margin-bottom:8px">📸</div>
+        <div style="font-weight:600;font-size:14px;margin-bottom:4px">Paste screenshot here (Ctrl+V)</div>
+        <div style="font-size:12px;color:#888">or drag &amp; drop, or click to upload</div>
+      </div>
+      <input type="file" id="screenshot-file" accept="image/*" style="display:none" onchange="handleScreenshotFile(event)">
+      <div id="ocr-status" style="font-size:12px;margin-bottom:12px;padding:8px 12px;background:#f5f3ef;border-radius:8px;display:none"></div>
+
+      <!-- API key input -->
+      <div style="margin-bottom:12px">
+        <div class="sec-label">Anthropic API key (for screenshot reading)</div>
+        <div style="display:flex;gap:8px">
+          <input type="password" id="api-key-input" placeholder="sk-ant-…" oninput="saveApiKey()">
+          <span id="api-key-status" style="font-size:12px;color:#888;white-space:nowrap;align-self:center"></span>
+        </div>
+        <div style="font-size:11px;color:#888;margin-top:4px">Stored locally on your device only. Get yours at console.anthropic.com</div>
+      </div>
+    </div>
+
+    <!-- ALWAYS VISIBLE: Property fields -->
+    <div class="sec">
+      <div class="sec-label">Property details</div>
+      <div class="grid-2">
+        <div class="col-span-2">
+          <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase">Address</div>
+          <input type="text" id="f-address" placeholder="12 rue de Rivoli, 75001 Paris">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#c0604a;margin-bottom:4px;text-transform:uppercase">Price (€) *</div>
+          <input type="number" id="f-price" placeholder="450000">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase">Surface (m²)</div>
+          <input type="number" id="f-surface" placeholder="65">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase">Rooms</div>
+          <input type="number" id="f-rooms" placeholder="3">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase">Status</div>
+          <select id="f-status">
+            <option value="pending">Pending decision</option>
+            <option value="interested">Interested</option>
+            <option value="visit">Visit planned</option>
+            <option value="visited">Visited</option>
+            <option value="pass">Not interested</option>
+          </select>
+        </div>
+        <div class="col-span-2" id="f-title-row" style="display:none">
+          <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase">Page title</div>
+          <input type="text" id="f-snapshot-title">
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">Agency &amp; agent</div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#c0604a;margin-bottom:4px;text-transform:uppercase">Agency *</div>
+          <input type="text" id="f-agency" placeholder="Sotheby's, Barnes…" list="agency-datalist" autocomplete="off"><datalist id="agency-datalist"></datalist>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase">Agent name</div>
+          <input type="text" id="f-agent-name" placeholder="Jean Dupont">
+        </div>
+        <div class="col-span-2">
+          <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase">Agent phone</div>
+          <input type="text" id="f-agent-tel" placeholder="+33 6 12 34 56 78">
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">Comments &amp; notes</div>
+      <textarea id="f-comments" rows="4" placeholder="Noisy street, beautiful light, below market price, called agent on 01/04…"></textarea>
+    </div>
+
+    <!-- Photos -->
+    <div class="sec">
+      <div class="sec-label">Photos (used for duplicate detection)</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input type="text" id="photo-url-input" placeholder="Paste photo URL…">
+        <button class="btn btn-dark" onclick="addPhotoUrl()">Add</button>
+      </div>
+      <button class="btn btn-light" style="width:100%;margin-bottom:6px" onclick="document.getElementById('photo-file-input').click()">📎 Upload photo file</button>
+      <button class="btn btn-light" style="width:100%;margin-bottom:10px" onclick="pastePhotoFromClipboard()">📋 Paste image (Ctrl+V here)</button>
+      <input type="file" id="photo-file-input" accept="image/*" multiple style="display:none" onchange="handlePhotoFiles(event)">
+      <div style="font-size:11px;color:#aaa;margin-bottom:8px">Drag thumbnails to reorder · first image appears on the list</div>
+      <div id="photo-thumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+
+    <div id="snapshot-status-bar" style="display:none;background:#e6f7ef;border:1px solid #a8d8be;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#1a7a4a">
+      ✓ Full page snapshot captured — stored automatically when you save
+    </div>
+
+    <div style="font-size:12px;color:#888;margin-bottom:8px">* Price and Agency are required</div>
+    <button class="btn btn-gold btn-full" id="btn-save" onclick="saveProperty()">Save property →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW: DETAIL
+════════════════════════════════════════════════════════ -->
+<div id="view-detail" class="view">
+  <div class="container-md" id="detail-content"></div>
+</div>
+
+<!-- DUPLICATE MODAL -->
+<div id="dup-modal-overlay">
+  <div id="dup-modal">
+    <div id="dup-modal-header">
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:4px">⚠ Possible duplicate</div>
+      <div style="font-size:13px;color:#aaa" id="dup-modal-subtitle"></div>
+    </div>
+    <div id="dup-modal-body"></div>
+    <div id="dup-modal-footer">
+      <button class="btn btn-dark" style="flex:2;min-width:200px" onclick="dupAddAgencyAndDiscard()">Yes — add agency &amp; discard new ad</button>
+      <button class="btn btn-gold" style="flex:1" onclick="dupSaveAnyway()">No — save anyway</button>
+      <button class="btn btn-light" onclick="dupCancel()">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: COMPARE (kept for structure, unused) -->
+<div id="view-compare" class="view">
+  <div class="container-lg" id="compare-content"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const STORE_KEY='proptracker_v4', SNAP_PFX='propsnap_', AGENCY_KEY='proptracker_agencies';
+let agencyList=[];
+const KNOWN_AGENCIES=["Sotheby's","Sotheby's International Realty","Barnes","Daniel Féau","Féau","Coldwell Banker","Century 21","Engel & Völkers","Knight Frank","Savills","BNP Paribas","Nexity","Orpi","Laforêt","Guy Hoquet","Era","Foncia","Capifrance","Propriétés Le Figaro","Résidences Immobilier","Agence Varenne","Junot","Victor Hugo Immobilier","Vaneau","Agence du Louvre","Emile Garcin","Groupe Mercure","Cabinet Riera","Kretz","Kretz & Partners","L'Adresse","Ikory","Stephane Plaza"];
+let props=[], editId=null, currentTab='url';
+let formPhotos=[], formSnapshot=null, dupCandidates=[], currentForm={};
+
+const STATUS={
+  pending:    {label:'Pending decision', color:'#7a6a10',bg:'#faf5e0'},
+  interested: {label:'Interested',       color:'#1a7a4a',bg:'#e6f7ef'},
+  visit:      {label:'Visit planned',    color:'#0e5fa8',bg:'#e3f0fc'},
+  visited:    {label:'Visited',          color:'#6b35c2',bg:'#f0eafc'},
+  pass:       {label:'Not interested',   color:'#8a3a2b',bg:'#fce8e3'},
+};
+function fmt(n){if(!n)return'—';const num=parseInt(String(n).replace(/[\s.,]/g,''));if(isNaN(num)||num===0)return'—';return num.toLocaleString('en-US')+' €';}
+
+// ═══════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════
+function load(){
+  try{props=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch{props=[];}
+  try{agencyList=JSON.parse(localStorage.getItem(AGENCY_KEY)||'[]');}catch{agencyList=[];}
+  if(agencyList.length===0){agencyList=[...KNOWN_AGENCIES];saveAgencyList();}
+  updateHeader(); updateStorageMeter();
+}
+function save(){
+  localStorage.setItem(STORE_KEY,JSON.stringify(props));
+  updateHeader(); updateStorageMeter();
+}
+function saveAgencyList(){localStorage.setItem(AGENCY_KEY,JSON.stringify(agencyList));}
+function addToAgencyList(name){if(!name||agencyList.includes(name))return;agencyList.unshift(name);agencyList=agencyList.slice(0,50);saveAgencyList();updateAgencyDatalist();}
+function updateAgencyDatalist(){const dl=document.getElementById('agency-datalist');if(!dl)return;dl.innerHTML=agencyList.map(a=>`<option value="${a}">`).join('');}
+function saveSnapshot(id,html){
+  try{localStorage.setItem(SNAP_PFX+id,html);return true;}
+  catch(e){if(e.name==='QuotaExceededError')notify('Storage full — snapshot not saved. Delete old entries to free space.','warn');return false;}
+}
+function loadSnapshot(id){return localStorage.getItem(SNAP_PFX+id)||null;}
+function deleteSnapshot(id){localStorage.removeItem(SNAP_PFX+id);}
+function updateHeader(){document.getElementById('header-count').textContent=props.length+' tracked';}
+function updateStorageMeter(){
+  try{
+    let t=0;for(let k in localStorage){if(localStorage.hasOwnProperty(k))t+=(localStorage[k].length+k.length)*2;}
+    const pct=Math.min(100,Math.round(t/(5*1024*1024)*100));
+    document.getElementById('storage-info').textContent=Math.round(t/1024)+' KB used of ~5 MB';
+    const bar=document.getElementById('storage-bar');
+    bar.style.width=pct+'%';
+    bar.style.background=pct>80?'#c0604a':pct>60?'#e8a020':'#1a7a4a';
+  }catch{}
+}
+
+// ═══════════════════════════════════════════════════════
+// PERCEPTUAL HASH
+// ═══════════════════════════════════════════════════════
+function computeHash(imgEl) {
+  const SIZE = 8;
+  const c = document.createElement('canvas');
+  c.width = SIZE; c.height = SIZE;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(imgEl, 0, 0, SIZE, SIZE);
+  const d = ctx.getImageData(0, 0, SIZE, SIZE).data;
+  const grays = [];
+  for (let i = 0; i < SIZE * SIZE; i++) grays.push(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2]);
+  const avg = grays.reduce((a,b)=>a+b,0)/grays.length;
+  return grays.map(g=>g>=avg?1:0).join('');
+}
+function hashSim(h1, h2) {
+  if (!h1||!h2||h1.length!==h2.length) return 0;
+  let s=0; for(let i=0;i<h1.length;i++) if(h1[i]===h2[i]) s++;
+  return s/h1.length;
+}
+function hashFromSrc(src) {
+  return new Promise(resolve => {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { try { resolve(computeHash(img)); } catch { resolve(null); } };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  const isForm = id === 'form';
+  const isList = id === 'list';
+  document.getElementById('btn-back').classList.toggle('hidden', isList);
+  document.getElementById('btn-add').classList.toggle('hidden', !isList);
+  window.scrollTo(0, 0);
+}
+function showList() {
+  editId = null; formPhotos = []; formSnapshot = null; dupCandidates = [];
+  renderList(); showView('list');
+}
+function showForm(editing) {
+  document.getElementById('form-title').textContent = editing ? 'Edit property' : 'Add property';
+  document.getElementById('btn-save').textContent = editing ? 'Save changes' : 'Save property →';
+  document.getElementById('capture-tabs-container').classList.toggle('hidden', !!editing);
+  if (!editing) {
+    setTab('url');
+    clearForm();
+  }
+  renderPhotoThumbs();
+  showView('form');
+}
+function showDetail(id) {
+  renderDetail(id);
+  showView('detail');
+}
+
+// ═══════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════
+function notify(msg, type='info') {
+  const el = document.getElementById('notification');
+  const isWarn = type === 'warn';
+  el.style.background = isWarn ? '#fce8e3' : '#e6f7ef';
+  el.style.border = `1px solid ${isWarn ? '#c0604a' : '#3a9e68'}`;
+  el.style.color = isWarn ? '#8a3a2b' : '#1a7a4a';
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.style.display = 'none', 300); }, 3500);
+}
+
+// ═══════════════════════════════════════════════════════
+// CAPTURE TABS
+// ═══════════════════════════════════════════════════════
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.capture-tab').forEach((el, i) => {
+    const tabs = ['url','bookmarklet','screenshot','manual'];
+    el.classList.toggle('active', tabs[i] === tab);
+  });
+  ['url','bookmarklet','screenshot'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// BOOKMARKLET
+// ═══════════════════════════════════════════════════════
+function makeBookmarkletCode() {
+  const origin = window.location.href;
+  const code=`(function(){
+var d=document,loc=location.href;
+function gm(ns){for(var n of ns){var e=d.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]');if(e&&e.content)return e.content;}return '';}
+var title=gm(['og:title','twitter:title'])||d.title||'';
+var desc=gm(['og:description','description'])||'';
+var body=d.body?d.body.innerText.substring(0,12000):'';
+var text=title+' '+desc+' '+body;
+var prices=[];var priceRx=/([\\d][\\d\\s.,]{3,})[\\s]*(?:€|EUR)/gi;var pm;while((pm=priceRx.exec(text))!==null){var pn=parseInt(pm[1].replace(/[\\s.,]/g,''));if(pn>50000&&pn<50000000)prices.push(pn);}var priceM=prices.length?{1:Math.max.apply(null,prices).toString()}:null;
+var surfM=text.match(/(\\d+[,.]?\\d*)\\s*m[²2]/i);
+var roomM=text.match(/(\\d+)\\s*(pi[eè]ces?|rooms?|ch\\.?)/i);
+
+// Phone: scan full page HTML for hidden phone numbers too
+var allText=d.documentElement.innerHTML+' '+body;
+var telM=allText.match(/(?:0|\\+33)[\\s.-]?[1-9](?:[\\s.-]?\\d{2}){4}/);
+if(!telM)telM=text.match(/(?:t[ée]l[\\s.:]*|\\+33[\\s]?)[\\s]?((?:\\d[\\s.-]?){8,10})/i);
+
+// Agency: check known brands in extended body
+var knownList=["Sotheby's","Sotheby","Barnes","Daniel Féau","Féau","Coldwell Banker","Century 21","Engel Völkers","Knight Frank","Savills","BNP Paribas","Nexity","Orpi","Laforêt","Guy Hoquet","Foncia","Capifrance","Agence Varenne","Junot","Vaneau","Emile Garcin","Groupe Mercure","Kretz","L'Adresse","Ikory","Stephane Plaza","Victor Hugo","Daniel Féau","Féau Turenne"];
+var agency='';
+var bodyLower=body.toLowerCase();
+for(var ki=0;ki<knownList.length;ki++){if(bodyLower.indexOf(knownList[ki].toLowerCase())>-1){agency=knownList[ki];break;}}
+if(!agency){var agM=text.match(/(?:agence|par|présenté par|contact[:\\s]+)([A-ZÉÀÂÊÎÔÙÛÜ][\\w\\s&\\'\\-éàâêîôùûü]{2,35}?)(?:\\s*[-–|\\n]|$)/im);if(agM)agency=agM[1].trim();}
+var siteName=gm(['og:site_name'])||'';
+var portals=['seloger','leboncoin','pap.fr','logic-immo','bienici','bien ici','figaro','residences','belles demeures','meilleursagents'];
+var isPortal=portals.some(function(p){return loc.toLowerCase().indexOf(p)>-1||siteName.toLowerCase().indexOf(p)>-1;});
+if(!agency&&siteName&&!isPortal)agency=siteName;
+
+// Images: prefer gallery/slider images, exclude logos and small icons
+var imgs=[];
+var badWords=['logo','banner','icon','avatar','sprite','flag','map','pin','thumb','agenc','partenaire','footer','header','badge'];
+function isBadSrc(src){var s=src.toLowerCase();return badWords.some(function(w){return s.indexOf(w)>-1;});}
+// First try: look for gallery containers
+var galContainers=d.querySelectorAll('[class*="photo"],[class*="galeri"],[class*="slider"],[class*="carousel"],[class*="visuel"],[class*="image-principale"]');
+galContainers.forEach(function(c){c.querySelectorAll('img').forEach(function(i){if(i.src&&i.src.startsWith('http')&&i.naturalWidth>200&&i.naturalHeight>150&&!isBadSrc(i.src)&&imgs.indexOf(i.src)===-1&&imgs.length<12)imgs.push(i.src);});});
+// Fallback: all large images if gallery found nothing
+if(imgs.length===0){d.querySelectorAll('img').forEach(function(i){if(i.src&&i.src.startsWith('http')&&i.naturalWidth>200&&i.naturalHeight>150&&!isBadSrc(i.src)&&imgs.length<12)imgs.push(i.src);});}
+
+var payload={
+  url:loc,
+  snapshotTitle:title,
+  price:priceM?priceM[1]:'',
+  surface:surfM?surfM[1].replace(',','.'):'',
+  rooms:roomM?roomM[1]:'',
+  address:gm(['og:street-address'])||'',
+  agency:agency,
+  agentTel:telM?telM[0].trim():'',
+  photos:imgs,
+  capturedAt:new Date().toISOString(),
+  source:'bookmarklet'
+};
+var json=JSON.stringify(payload);
+try{
+  navigator.clipboard.writeText(json).then(function(){
+    alert('✓ Captured! Now switch to your Propriétés tab and click "Paste from bookmarklet".');
+  },function(){
+    prompt('Copy this data, then paste it in your Propriétés app:',json);
+  });
+}catch(e){
+  prompt('Copy this data, then paste it in your Propriétés app:',json);
+}
+})();`.replace(/\n/g,'');
+  return 'javascript:'+encodeURIComponent(code);
+}
+
+function initBookmarklet() {
+  document.getElementById('bookmarklet-link').href = makeBookmarkletCode();
+}
+
+function copyBookmarklet() {
+  navigator.clipboard.writeText(makeBookmarkletCode()).then(() => {
+    const el = document.getElementById('copy-confirm');
+    el.style.display = 'inline';
+    setTimeout(() => el.style.display = 'none', 2000);
+  });
+}
+
+function pasteFromBookmarklet() {
+  navigator.clipboard.readText().then(text => {
+    try {
+      const data = JSON.parse(text.trim());
+      if (!data.source || data.source !== 'bookmarklet') {
+        setPasteStatus('Clipboard does not contain bookmarklet data — click the bookmarklet first', '#c0604a');
+        return;
+      }
+      if (data.snapshot) {
+        formSnapshot = { html: data.snapshot, capturedAt: data.capturedAt };
+        document.getElementById('snapshot-status-bar').style.display = 'block';
+      }
+      delete data.snapshot;
+      applyExtractedData(data);
+      formPhotos = (data.photos || []).map(src => ({ src, hash: null }));
+      (data.photos || []).forEach((src, i) => hashFromSrc(src).then(h => { if (formPhotos[i]) formPhotos[i].hash = h; }));
+      renderPhotoThumbs();
+      setPasteStatus('✓ Data loaded — review fields below and save', '#1a7a4a');
+      notify('Page captured! Review, add notes, and save.');
+    } catch(e) {
+      setPasteStatus('Could not read clipboard data — try clicking the bookmarklet again', '#c0604a');
+    }
+  }).catch(() => {
+    setPasteStatus('Clipboard access denied — paste manually using Ctrl+V in the field below', '#c0604a');
+  });
+}
+function setPasteStatus(msg, color) {
+  const el = document.getElementById('paste-status');
+  el.style.display = 'block'; el.style.color = color; el.textContent = msg;
+}
+
+// ═══════════════════════════════════════════════════════
+// URL FETCH
+// ═══════════════════════════════════════════════════════
+async function fetchUrl() {
+  const url = document.getElementById('f-url').value.trim();
+  if (!url) return;
+  setFetchStatus('Fetching…', '#888');
+  try {
+    const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+    const json = await res.json();
+    const doc = new DOMParser().parseFromString(json.contents, 'text/html');
+    const gm = (ns) => { for(const n of ns){const e=doc.querySelector(`meta[property="${n}"],meta[name="${n}"]`);if(e?.content)return e.content;} return ''; };
+    const title = gm(['og:title','twitter:title']) || doc.title || '';
+    const desc  = gm(['og:description','description']) || '';
+    const text  = title + ' ' + desc;
+    const pm = text.match(/([\d\s]{4,})\s*€/);
+    const sm = text.match(/(\d+)\s*m[²2]/i);
+    const rm = text.match(/(\d+)\s*(pièces?|rooms?)/i);
+    applyExtractedData({
+      snapshotTitle: title,
+      price: pm ? pm[1].replace(/\s/g,'') : '',
+      surface: sm ? sm[1] : '',
+      rooms: rm ? rm[1] : '',
+      address: gm(['og:street-address']) || desc.substring(0,100),
+    });
+    setFetchStatus('✓ Fields populated from page', '#1a7a4a');
+  } catch {
+    setFetchStatus('Blocked by site — try Bookmarklet or Screenshot', '#c0604a');
+  }
+}
+
+function setFetchStatus(msg, color) {
+  const el = document.getElementById('fetch-status');
+  el.style.display = 'block';
+  el.style.color = color;
+  el.textContent = msg;
+}
+
+// ═══════════════════════════════════════════════════════
+// SCREENSHOT OCR
+// ═══════════════════════════════════════════════════════
+function handleScreenshotDrop(e) {
+  e.preventDefault();
+  document.getElementById('paste-zone').classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) readScreenshotFile(f);
+}
+function handleScreenshotFile(e) {
+  const f = e.target.files[0];
+  if (f) readScreenshotFile(f);
+  e.target.value = '';
+}
+function readScreenshotFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => processScreenshot(ev.target.result);
+  reader.readAsDataURL(file);
+}
+async function processScreenshot(dataUrl) {
+  const apiKey = document.getElementById('api-key-input').value.trim();
+  if (!apiKey) { setOcrStatus('Enter your Anthropic API key above first', '#c0604a'); return; }
+  setOcrStatus('Reading screenshot with AI…', '#0e5fa8');
+  try {
+    const base64 = dataUrl.split(',')[1];
+    const mediaType = dataUrl.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-calls': 'true' },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 800,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+          { type: 'text', text: 'Extract property listing details from this screenshot. Return ONLY a JSON object:\n{"address":"","price":"number only no symbols","surface":"number only","rooms":"number only","agency":"","agentName":"","agentTel":"","snapshotTitle":""}\nReturn ONLY the JSON, nothing else.' }
+        ]}]
+      })
+    });
+    const json = await res.json();
+    const text = json.content?.[0]?.text || '{}';
+    const data = JSON.parse(text.replace(/```json|```/g,'').trim());
+    applyExtractedData(data);
+    setOcrStatus('✓ Fields extracted — review and complete below', '#1a7a4a');
+  } catch(e) {
+    setOcrStatus('Error reading screenshot: ' + e.message, '#c0604a');
+  }
+}
+function setOcrStatus(msg, color) {
+  const el = document.getElementById('ocr-status');
+  el.style.display = 'block'; el.style.color = color; el.textContent = msg;
+}
+
+// API key persistence
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (key) { localStorage.setItem('proptracker_apikey', key); document.getElementById('api-key-status').textContent = '✓ Saved'; }
+}
+function loadApiKey() {
+  const key = localStorage.getItem('proptracker_apikey') || '';
+  if (key) { document.getElementById('api-key-input').value = key; document.getElementById('api-key-status').textContent = '✓ Saved'; }
+}
+
+// ═══════════════════════════════════════════════════════
+// FORM HELPERS
+// ═══════════════════════════════════════════════════════
+function applyExtractedData(data) {
+  const fields = { 'f-url': 'url', 'f-address': 'address', 'f-price': 'price', 'f-surface': 'surface', 'f-rooms': 'rooms', 'f-agency': 'agency', 'f-agent-name': 'agentName', 'f-agent-tel': 'agentTel', 'f-snapshot-title': 'snapshotTitle' };
+  for (const [id, key] of Object.entries(fields)) {
+    if (data[key]) { const el = document.getElementById(id); if (el && !el.value) el.value = data[key]; }
+  }
+  if (data.snapshotTitle) document.getElementById('f-title-row').style.display = 'block';
+}
+
+function clearForm() {
+  ['f-url','f-address','f-price','f-surface','f-rooms','f-agency','f-agent-name','f-agent-tel','f-comments','f-snapshot-title'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('req-err'); }
+  });
+  document.getElementById('f-status').value = 'pending';
+  document.getElementById('f-title-row').style.display = 'none';
+  document.getElementById('fetch-status').style.display = 'none';
+  document.getElementById('ocr-status').style.display = 'none';
+  document.getElementById('snapshot-status-bar').style.display = 'none';
+  formPhotos = []; formSnapshot = null;
+  renderPhotoThumbs();
+}
+
+function loadFormFromEntry(p) {
+  document.getElementById('f-url').value = p.url || '';
+  document.getElementById('f-address').value = p.address || '';
+  document.getElementById('f-price').value = p.price || '';
+  document.getElementById('f-surface').value = p.surface || '';
+  document.getElementById('f-rooms').value = p.rooms || '';
+  document.getElementById('f-status').value = p.status || 'pending';
+  document.getElementById('f-agency').value = p.agency || '';
+  document.getElementById('f-agent-name').value = p.agentName || '';
+  document.getElementById('f-agent-tel').value = p.agentTel || '';
+  document.getElementById('f-comments').value = p.comments || '';
+  document.getElementById('f-snapshot-title').value = p.snapshotTitle || '';
+  if (p.snapshotTitle) document.getElementById('f-title-row').style.display = 'block';
+  formPhotos = (p.photos || []).map((src, i) => ({ src, hash: (p.photoHashes || [])[i] || null }));
+  renderPhotoThumbs();
+}
+
+function readFormData() {
+  return {
+    url: document.getElementById('f-url').value.trim(),
+    address: document.getElementById('f-address').value.trim(),
+    price: document.getElementById('f-price').value.trim(),
+    surface: document.getElementById('f-surface').value.trim(),
+    rooms: document.getElementById('f-rooms').value.trim(),
+    status: document.getElementById('f-status').value,
+    agency: document.getElementById('f-agency').value.trim(),
+    agentName: document.getElementById('f-agent-name').value.trim(),
+    agentTel: document.getElementById('f-agent-tel').value.trim(),
+    comments: document.getElementById('f-comments').value.trim(),
+    snapshotTitle: document.getElementById('f-snapshot-title').value.trim(),
+    photos: formPhotos.map(p => p.src),
+    photoHashes: formPhotos.map(p => p.hash),
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// PHOTOS
+// ═══════════════════════════════════════════════════════
+async function addPhotoUrl() {
+  const url = document.getElementById('photo-url-input').value.trim();
+  if (!url) return;
+  document.getElementById('photo-url-input').value = '';
+  const hash = await hashFromSrc(url);
+  formPhotos.push({ src: url, hash });
+  renderPhotoThumbs();
+}
+
+function handlePhotoFiles(e) {
+  Array.from(e.target.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      const src = ev.target.result;
+      const hash = await hashFromSrc(src);
+      formPhotos.push({ src, hash });
+      renderPhotoThumbs();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+function removePhoto(i) {
+  formPhotos.splice(i, 1);
+  renderPhotoThumbs();
+}
+
+function renderPhotoThumbs() {
+  const container = document.getElementById('photo-thumbs');
+  container.innerHTML = formPhotos.map((p, i) => `
+    <div class="photo-thumb" draggable="true" data-index="${i}"
+      ondragstart="photoDragStart(event,${i})"
+      ondragover="event.preventDefault()"
+      ondrop="photoDrop(event,${i})"
+      style="cursor:grab;opacity:1">
+      ${i === 0 ? '<div style="position:absolute;top:2px;left:2px;background:#e8c96e;color:#1a1a1a;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;z-index:1">MAIN</div>' : ''}
+      <img src="${p.src}" onerror="this.style.opacity=0.3">
+      <button class="photo-thumb-remove" onclick="removePhoto(${i})">×</button>
+    </div>
+  `).join('');
+}
+let dragSrcIndex = null;
+function photoDragStart(e, i) { dragSrcIndex = i; e.dataTransfer.effectAllowed = 'move'; }
+function photoDrop(e, i) {
+  e.preventDefault();
+  if (dragSrcIndex === null || dragSrcIndex === i) return;
+  const moved = formPhotos.splice(dragSrcIndex, 1)[0];
+  formPhotos.splice(i, 0, moved);
+  dragSrcIndex = null;
+  renderPhotoThumbs();
+}
+async function pastePhotoFromClipboard() {
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      for (const type of item.types) {
+        if (type.startsWith('image/')) {
+          const blob = await item.getType(type);
+          const reader = new FileReader();
+          reader.onload = async ev => {
+            const src = ev.target.result;
+            const hash = await hashFromSrc(src);
+            formPhotos.push({ src, hash });
+            renderPhotoThumbs();
+            notify('Image pasted ✓');
+          };
+          reader.readAsDataURL(blob);
+          return;
+        }
+      }
+    }
+    notify('No image found in clipboard — copy an image first', 'warn');
+  } catch(e) {
+    notify('Clipboard access denied — try uploading instead', 'warn');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// DUPLICATE DETECTION — photos + address + price
+// ═══════════════════════════════════════════════════════
+function addressSimilarity(a1, a2) {
+  if (!a1 || !a2) return 0;
+  const norm = s => s.toLowerCase().replace(/[^\w\d]/g,' ').replace(/\s+/g,' ').trim();
+  const n1 = norm(a1), n2 = norm(a2);
+  if (n1 === n2) return 1;
+  const words1 = new Set(n1.split(' ').filter(w => w.length > 2));
+  const words2 = new Set(n2.split(' ').filter(w => w.length > 2));
+  let common = 0;
+  words1.forEach(w => { if (words2.has(w)) common++; });
+  const total = Math.max(words1.size, words2.size);
+  return total ? common / total : 0;
+}
+
+function priceScore(p1, p2) {
+  const n1 = parseFloat(p1), n2 = parseFloat(p2);
+  if (!n1 || !n2) return 0.5; // unknown — neutral
+  const diff = Math.abs(n1 - n2) / Math.max(n1, n2);
+  if (diff <= 0.05) return 1;
+  if (diff <= 0.10) return 0.8;
+  if (diff <= 0.20) return 0.5;
+  return 0;
+}
+
+async function findDuplicates(newPhotos, excludeId) {
+  const candidates = [];
+  const newHashes = newPhotos.map(p => p.hash).filter(Boolean);
+  const newForm = currentForm;
+
+  for (const p of props) {
+    if (p.id === excludeId) continue;
+
+    // Exact URL match — definite duplicate
+    if (newForm.url && p.url && newForm.url.split('?')[0] === p.url.split('?')[0]) {
+      candidates.push({ prop: p, confidence: 100, photoSim: 0, addrSim: 100 });
+      continue;
+    }
+
+    // Photo similarity
+    let photoSim = 0;
+    for (const nh of newHashes) {
+      for (const ph of (p.photoHashes || [])) {
+        if (!ph) continue;
+        const s = hashSim(nh, ph);
+        if (s > photoSim) photoSim = s;
+      }
+    }
+
+    // Address similarity — also check snapshotTitle if address is empty
+    const addrSim = addressSimilarity(newForm.address || newForm.snapshotTitle, p.address || p.snapshotTitle);
+
+    // Price score
+    const pScore = priceScore(newForm.price, p.price);
+
+    // Combined confidence: photos weighted most, address second, price third
+    // If no photos available, rely on address + price only
+    let confidence;
+    if (newHashes.length > 0 && (p.photoHashes||[]).filter(Boolean).length > 0) {
+      confidence = photoSim * 0.6 + addrSim * 0.25 + pScore * 0.15;
+    } else {
+      confidence = addrSim * 0.65 + pScore * 0.35;
+    }
+
+    if (confidence > 0.72) {
+      candidates.push({
+        prop: p,
+        confidence: Math.round(confidence * 100),
+        photoSim: Math.round(photoSim * 100),
+        addrSim: Math.round(addrSim * 100),
+      });
+    }
+  }
+  return candidates.sort((a, b) => b.confidence - a.confidence);
+}
+
+// ═══════════════════════════════════════════════════════
+// SAVE PROPERTY
+// ═══════════════════════════════════════════════════════
+async function saveProperty() {
+  const data = readFormData();
+  let valid = true;
+  const priceEl = document.getElementById('f-price');
+  const agencyEl = document.getElementById('f-agency');
+  if (!data.price)  { priceEl.classList.add('req-err');  valid = false; } else priceEl.classList.remove('req-err');
+  if (!data.agency) { agencyEl.classList.add('req-err'); valid = false; } else agencyEl.classList.remove('req-err');
+  if (!valid) { notify('Price and Agency are required', 'warn'); return; }
+  if (!data.address && !data.url && !data.snapshotTitle) { notify('Please add at least an address or URL', 'warn'); return; }
+  currentForm = data;
+  if (!editId) {
+    const dups = await findDuplicates(formPhotos, null);
+    if (dups.length > 0) { dupCandidates = dups; showDupModal(); return; }
+  }
+  commitSave(data);
+}
+
+function commitSave(data) {
+  const isNew = !editId;
+  const id = editId || Date.now();
+  const existing = editId ? props.find(p => p.id === editId) : null;
+  const entry = { ...data, id, dateAdded: existing?.dateAdded || new Date().toISOString(), hasSnapshot: false, snapshotCapturedAt: null };
+  if (isNew && formSnapshot?.html) {
+    entry.hasSnapshot = saveSnapshot(id, formSnapshot.html);
+    entry.snapshotCapturedAt = formSnapshot.capturedAt || new Date().toISOString();
+  } else if (!isNew && existing) {
+    entry.hasSnapshot = existing.hasSnapshot || false;
+    entry.snapshotCapturedAt = existing.snapshotCapturedAt || null;
+    entry.agencySightings = existing.agencySightings || [];
+  }
+  if (data.agency) addToAgencyList(data.agency);
+  if (editId) { props = props.map(p => p.id === editId ? entry : p); notify('Property updated'); }
+  else { props.unshift(entry); notify(entry.hasSnapshot ? 'Saved with full page snapshot ✓' : 'Saved! Use the Bookmarklet to also capture the page snapshot.'); }
+  save();
+  editId = null; formPhotos = []; formSnapshot = null; dupCandidates = [];
+  closeDupModal(); showList();
+}
+
+// ═══════════════════════════════════════════════════════
+// LIST RENDER
+// ═══════════════════════════════════════════════════════
+function renderList() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const fs = document.getElementById('filter-status').value;
+  const filtered = props.filter(p => {
+    const ms = !q || [p.address,p.agency,p.agentName,p.comments,p.snapshotTitle].join(' ').toLowerCase().includes(q);
+    const mf = fs === 'all' || p.status === fs;
+    return ms && mf;
+  });
+  const container = document.getElementById('prop-list');
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-title">No properties yet</div><div style="font-size:14px">Click "+ Add property" to start tracking</div></div>`;
+    return;
+  }
+  container.innerHTML = filtered.map(p => {
+    const st = STATUS[p.status] || STATUS.pending;
+    const photo = p.photos?.[0] || '';
+    const sc = (p.agencySightings||[]).length;
+    return `
+      <div class="card prop-card" style="margin-bottom:12px" onclick="showDetail(${p.id})">
+        ${photo ? `<div style="width:110px;flex-shrink:0;background:#eee"><img src="${photo}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>` : ''}
+        <div style="padding:14px 18px;flex:1;min-width:0">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <div style="font-size:15px;font-weight:600;line-height:1.3;flex:1">${p.address || p.snapshotTitle || 'Unnamed property'}</div>
+            <span class="badge" style="background:${st.bg};color:${st.color};flex-shrink:0">${st.label}</span>
+          </div>
+          <div class="row">
+            ${p.price ? `<span style="font-weight:700;color:#1a1a1a">${fmt(p.price)}</span>` : ''}
+            ${p.surface ? `<span>${p.surface} m²</span>` : ''}
+            ${p.rooms ? `<span>${p.rooms} pcs</span>` : ''}
+            ${p.agency ? `<span>· ${p.agency}</span>` : ''}
+            ${p.agentTel ? `<span style="color:#0e5fa8">📞 ${p.agentTel}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;margin-top:7px;align-items:center;flex-wrap:wrap">
+            ${p.comments ? `<div style="font-size:12px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">${p.comments}</div>` : ''}
+            ${sc > 0 ? `<span class="badge" style="background:#f0eafc;color:#6b35c2;flex-shrink:0">${sc} also listed</span>` : ''}
+            ${(p.hasSnapshot || loadSnapshot(p.id)) ? `<span class="snap-badge">📄 snapshot</span>` : `<span class="snap-missing">no snapshot</span>`}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 12px 0 0" onclick="event.stopPropagation()">
+          <button class="btn-icon" onclick="startEdit(${p.id})">✏️</button>
+          <button class="btn-icon" onclick="if(confirm('Delete?'))deleteEntry(${p.id})">🗑</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// DETAIL RENDER
+// ═══════════════════════════════════════════════════════
+function renderDetail(id) {
+  const p = props.find(x => x.id === id);
+  if (!p) return;
+  const st = STATUS[p.status] || STATUS.pending;
+  const photos = (p.photos || []).map(src => `<img src="${src}" style="height:140px;max-width:220px;object-fit:cover;border-radius:10px;border:1px solid #e8e4de" onerror="this.style.display='none'">`).join('');
+  const statusBtns = Object.entries(STATUS).map(([k,v]) => `
+    <button class="status-btn" style="background:${p.status===k?v.color:v.bg};color:${p.status===k?'#fff':v.color};border-color:${v.color}44" onclick="setStatus(${id},'${k}')">
+      ${v.label}
+    </button>`).join('');
+  const infoBox = (label, val, link) => val ? `
+    <div class="info-box">
+      <div class="info-box-label">${label}</div>
+      <div class="info-box-value">${link ? `<a href="${link}" style="color:#0e5fa8">${val}</a>` : val}</div>
+    </div>` : '';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;line-height:1.2">${p.address || p.snapshotTitle || 'Property'}</div>
+        <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;align-items:baseline">
+          ${p.price ? `<span style="font-weight:700;font-size:18px">${fmt(p.price)}</span>` : ''}
+          ${p.surface ? `<span style="font-size:14px;color:#666">${p.surface} m²</span>` : ''}
+          ${p.rooms ? `<span style="font-size:14px;color:#666">${p.rooms} pièces</span>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${(p.hasSnapshot || loadSnapshot(id)) ? `<button class="btn btn-green" onclick="openSnapViewer(${id})">📄 View saved page</button>` : ''}
+        <button class="btn btn-light" onclick="startEdit(${id})">Edit</button>
+        <button class="btn btn-danger" onclick="if(confirm('Delete?'))deleteEntry(${id})">Delete</button>
+      </div>
+    </div>
+    ${photos ? `<div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">${photos}</div>` : ''}
+    ${!(p.hasSnapshot || loadSnapshot(p.id)) ? `
+      <div style="background:#fff8e8;border:1px solid #e8d840;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#5a4a00;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <span>No page snapshot stored. Use the <strong>Bookmarklet</strong> when browsing ads to capture the full page automatically.</span>
+        ${p.url ? `<a href="${p.url}" target="_blank" rel="noreferrer" class="btn btn-light" style="font-size:12px;text-decoration:none;flex-shrink:0">Open ad ↗</a>` : ''}
+      </div>` : ''}
+    <div style="background:${st.bg};border:1px solid ${st.color}33;border-radius:12px;padding:12px 16px;margin-bottom:16px">
+      <div class="info-box-label" style="color:${st.color}">Decision</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${statusBtns}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      ${infoBox('Agency', p.agency)}
+      ${infoBox('Agent', p.agentName)}
+      ${p.agentTel ? infoBox('Phone', p.agentTel, 'tel:'+p.agentTel) : ''}
+      ${p.url ? infoBox('Original ad', 'Open (if still live)', p.url) : ''}
+      ${p.dateAdded ? infoBox('Added', new Date(p.dateAdded).toLocaleDateString('fr-FR')) : ''}
+      ${p.snapshotCapturedAt ? infoBox('Snapshot', 'Captured '+new Date(p.snapshotCapturedAt).toLocaleDateString('fr-FR')) : ''}
+    </div>
+    ${p.comments ? `
+      <div style="background:#f5f3ef;border-radius:12px;padding:14px 16px;margin-bottom:16px">
+        <div class="info-box-label">Notes</div>
+        <div style="font-size:14px;line-height:1.7;margin-top:4px;white-space:pre-wrap">${p.comments}</div>
+      </div>` : ''}
+    ${(p.agencySightings||[]).length > 0 ? `
+      <div style="background:#fff;border:1px solid #e8e4de;border-radius:12px;padding:14px 16px">
+        <div class="info-box-label" style="margin-bottom:8px">Also seen at (${p.agencySightings.length} other ${p.agencySightings.length===1?'agency':'agencies'})</div>
+        ${p.agencySightings.map(s => `
+          <div class="sighting">
+            <span class="sighting-agency">${s.agency||'(unnamed)'}${s.price?' — '+fmt(s.price):''}</span>
+            <div style="display:flex;gap:10px;align-items:center">
+              ${s.url ? `<a href="${s.url}" target="_blank" rel="noreferrer" style="color:#0e5fa8;font-size:12px">view ↗</a>` : ''}
+              <span class="sighting-meta">${s.date}</span>
+            </div>
+          </div>`).join('')}
+      </div>` : ''}
+  `;
+}
+
+// Snapshot viewer
+function openSnapViewer(id) {
+  const html = loadSnapshot(id);
+  if (!html) { notify('No snapshot stored for this property', 'warn'); return; }
+  const overlay = document.getElementById('snap-viewer-overlay');
+  const frame = document.getElementById('snap-viewer-frame');
+  overlay.classList.add('open');
+  const blob = new Blob([html], {type:'text/html'});
+  frame.src = URL.createObjectURL(blob);
+}
+function closeSnapViewer() {
+  document.getElementById('snap-viewer-overlay').classList.remove('open');
+  document.getElementById('snap-viewer-frame').src = 'about:blank';
+}
+
+function setStatus(id, status) {
+  props = props.map(p => p.id === id ? {...p, status} : p);
+  save(); renderDetail(id);
+}
+
+// ═══════════════════════════════════════════════════════
+// DUPLICATE MODAL
+// ═══════════════════════════════════════════════════════
+function showDupModal() {
+  const dup = dupCandidates[0];
+  if (!dup) return;
+  const p = dup.prop;
+  const newE = currentForm;
+  const dateStr = new Date().toLocaleDateString('fr-FR');
+
+  document.getElementById('dup-modal-subtitle').textContent =
+    `${dup.confidence}% confidence match — ${dupCandidates.length > 1 ? dupCandidates.length + ' possible matches found' : 'best match shown below'}`;
+
+  // Build existing sightings list
+  const sightings = (p.agencySightings || []).map(s => `
+    <div class="sighting">
+      <span class="sighting-agency">${s.agency || '(unnamed)'}${s.price ? ' — ' + fmt(s.price) : ''}</span>
+      <span class="sighting-meta">${s.date}</span>
+    </div>`).join('');
+
+  // Score breakdown
+  const scores = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <span style="background:#f5f3ef;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600">
+        📊 Overall: ${dup.confidence}%
+      </span>
+      ${dup.photoSim > 0 ? `<span style="background:#f5f3ef;border-radius:6px;padding:3px 10px;font-size:12px">📷 Photos: ${dup.photoSim}%</span>` : ''}
+      ${dup.addrSim > 0 ? `<span style="background:#f5f3ef;border-radius:6px;padding:3px 10px;font-size:12px">📍 Address: ${dup.addrSim}%</span>` : ''}
+    </div>`;
+
+  document.getElementById('dup-modal-body').innerHTML = `
+    <!-- Existing property -->
+    <div style="margin-bottom:16px">
+      <div class="sec-label" style="margin-bottom:8px">Existing property in your list</div>
+      <div style="background:#f5f3ef;border-radius:12px;padding:14px 16px">
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px">${p.address || p.snapshotTitle || 'Unnamed'}</div>
+        <div style="display:flex;gap:14px;font-size:13px;color:#555;flex-wrap:wrap;margin-bottom:8px">
+          ${p.price ? `<span style="font-weight:700;color:#1a1a1a">${fmt(p.price)}</span>` : ''}
+          ${p.surface ? `<span>${p.surface} m²</span>` : ''}
+          ${p.agency ? `<span>· ${p.agency}</span>` : ''}
+          <span style="color:#aaa">${p.dateAdded ? 'Added '+new Date(p.dateAdded).toLocaleDateString('fr-FR') : ''}</span>
+        </div>
+        ${(p.photos||[]).length > 0 ? `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            ${(p.photos||[]).slice(0,4).map(src=>`<img src="${src}" style="height:70px;width:100px;object-fit:cover;border-radius:6px" onerror="this.style.display='none'">`).join('')}
+          </div>` : ''}
+        ${scores}
+        ${sightings ? `
+          <div style="margin-top:12px">
+            <div class="sec-label" style="margin-bottom:4px">Previously seen at</div>
+            ${sightings}
+          </div>` : ''}
+      </div>
+    </div>
+
+    <!-- New ad being added -->
+    <div style="margin-bottom:16px">
+      <div class="sec-label" style="margin-bottom:8px">New ad you're adding</div>
+      <div style="background:#fff;border:1px solid #e8e4de;border-radius:12px;padding:14px 16px">
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px">${newE.address || newE.snapshotTitle || '(no address)'}</div>
+        <div style="display:flex;gap:14px;font-size:13px;color:#555;flex-wrap:wrap;margin-bottom:8px">
+          ${newE.price ? `<span style="font-weight:700;color:#1a1a1a">${fmt(newE.price)}</span>` : ''}
+          ${newE.surface ? `<span>${newE.surface} m²</span>` : ''}
+          ${newE.agency ? `<span style="font-weight:600;color:#0e5fa8">· ${newE.agency}</span>` : '<span style="color:#c0604a;font-size:12px">no agency entered</span>'}
+        </div>
+        ${(newE.photos||[]).length > 0 ? `
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${(newE.photos||[]).slice(0,4).map(src=>`<img src="${src}" style="height:70px;width:100px;object-fit:cover;border-radius:6px" onerror="this.style.display='none'">`).join('')}
+          </div>` : ''}
+      </div>
+    </div>
+
+    <div style="background:#faf5e0;border:1px solid #d4c840;border-radius:10px;padding:12px 16px;font-size:13px;color:#5a4a00;line-height:1.6">
+      <strong>If you click "Yes":</strong> the agency <strong>${newE.agency || '(unnamed)'}</strong>${newE.price ? ', price <strong>'+fmt(newE.price)+'</strong>' : ''} and date <strong>${dateStr}</strong> will be logged on the existing record. The new ad will be discarded.
+    </div>
+  `;
+
+  document.getElementById('dup-modal-overlay').classList.add('open');
+}
+
+function closeDupModal() {
+  document.getElementById('dup-modal-overlay').classList.remove('open');
+}
+
+function dupAddAgencyAndDiscard() {
+  const dup = dupCandidates[0];
+  if (!dup) return;
+  const newE = currentForm;
+  const sighting = {
+    agency: newE.agency || '',
+    price: newE.price || '',
+    date: new Date().toLocaleDateString('fr-FR'),
+    url: newE.url || '',
+  };
+  props = props.map(p => {
+    if (p.id !== dup.prop.id) return p;
+    const sightings = [...(p.agencySightings || []), sighting];
+    return { ...p, agencySightings: sightings };
+  });
+  save();
+  closeDupModal();
+  notify(`Agency "${newE.agency || '(unnamed)'}" logged on existing record — new ad discarded`);
+  formPhotos = []; dupCandidates = [];
+  showList();
+}
+
+function dupSaveAnyway() {
+  closeDupModal();
+  commitSave(currentForm);
+}
+
+function dupCancel() {
+  closeDupModal();
+}
+
+function startEdit(id) {
+  editId = id;
+  const p = props.find(x => x.id === id);
+  loadFormFromEntry(p);
+  showForm(true);
+}
+
+function deleteEntry(id) {
+  if (!confirm('Delete this property entry?')) return;
+  deleteSnapshot(id);
+  props = props.filter(p => p.id !== id);
+  save(); notify('Deleted'); showList();
+}
+
+// ═══════════════════════════════════════════════════════
+// PASTE (global — for screenshots)
+// ═══════════════════════════════════════════════════════
+document.addEventListener('paste', (e) => {
+  if (currentTab !== 'screenshot') return;
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      const file = item.getAsFile();
+      const reader = new FileReader();
+      reader.onload = ev => processScreenshot(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+  }
+});
+
+
+// ═══════════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════════════════════
+function exportData() {
+  const snapshots = {};
+  props.forEach(p => { if (p.hasSnapshot) { const html = loadSnapshot(p.id); if (html) snapshots[p.id] = html; } });
+  const bundle = { version: 2, exportedAt: new Date().toISOString(), props, snapshots };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `proprietes-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  notify(`Exported ${props.length} properties + ${Object.keys(snapshots).length} snapshots`);
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const bundle = JSON.parse(ev.target.result);
+      const incoming = Array.isArray(bundle) ? bundle : (bundle.props || []);
+      const snapshots = bundle.snapshots || {};
+      if (!incoming.length) { notify('No properties found in file', 'warn'); return; }
+      const action = confirm(`Found ${incoming.length} properties.\n\nOK = Merge (add new, keep existing)\nCancel = Replace all`);
+      if (action) {
+        const existingIds = new Set(props.map(p => p.id));
+        const toAdd = incoming.filter(p => !existingIds.has(p.id));
+        props = [...props, ...toAdd];
+        toAdd.forEach(p => { if (snapshots[p.id]) saveSnapshot(p.id, snapshots[p.id]); });
+        save(); renderList();
+        notify(`Merged: ${toAdd.length} added, ${incoming.length - toAdd.length} skipped`);
+      } else {
+        if (!confirm(`Replace ALL current data with ${incoming.length} properties? Cannot be undone.`)) return;
+        props.forEach(p => deleteSnapshot(p.id));
+        props = incoming;
+        Object.entries(snapshots).forEach(([id, html]) => saveSnapshot(Number(id), html));
+        save(); renderList();
+        notify(`Replaced: ${incoming.length} properties loaded`);
+      }
+    } catch { notify('Could not read file — make sure it is a valid backup', 'warn'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+load();
+renderList();
+initBookmarklet();
+loadApiKey();
+updateAgencyDatalist();
+</script>
+</body>
+</html>
